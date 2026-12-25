@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from 'bootstrap5/form.html' import render_form %}
+
+{% block title %}Adicionar café{% endblock %}
+
+{% block content %}
+<main class="container narrow">
+  <section class="content">
+    <h1 class="heading">Adicionar um café</h1>
+    <p class="description">
+      Conhece um lugar bom para trabalhar? Preencha os dados abaixo. Depois de salvar,
+      o café aparece na lista e pode ser filtrado como os outros.
+    </p>
+    <div class="card form-card">
+      {{ render_form(form, action=url_for('web.add_cafe'), novalidate=True, button_map={'submit': 'primary'}) }}
+    </div>
+    <p class="back-link"><a href="{{ url_for('web.home') }}">Voltar para a lista de cafés</a></p>
+  </section>
+</main>
+{% endblock %}

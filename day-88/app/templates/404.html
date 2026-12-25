@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Página não encontrada{% endblock %}
+
+{% block content %}
+<main class="container narrow">
+  <section class="content">
+    <div class="card empty">
+      <h1 class="heading">Página não encontrada</h1>
+      <p>O endereço que você abriu não existe. Volte para a lista de cafés.</p>
+      <a class="button" href="{{ url_for('web.home') }}"><i class="fas fa-coffee" aria-hidden="true"></i> Ver cafés</a>
+    </div>
+  </section>
+</main>
+{% endblock %}

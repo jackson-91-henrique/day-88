@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Documentação da API{% endblock %}
+
+{% block content %}
+<main class="container narrow">
+  <section class="content docs">
+    <h1 class="heading">Documentação da API</h1>
+    <p class="description">
+      A API devolve respostas em JSON. Os endereços são os mesmos das aulas do dia 66,
+      então os pedidos do Postman continuam valendo. Com o servidor rodando na sua máquina,
+      o endereço base é <code>http://127.0.0.1:5000</code>.
+    </p>
+
+    <article class="card endpoint" id="random">
+      <h2><span class="method get">GET</span> <code>/random</code></h2>
+      <p>Devolve um café escolhido ao acaso.</p>
+      <pre><code>{
+  "cafe": {
+    "id": 4,
+    "name": "Old Spike",
+    "map_url": "https://www.google.com/maps/place/...",
+    "img_url": "https://...",
+    "location": "Peckham",
+    "seats": "0-10",
+    "has_toilet": false,
+    "has_wifi": true,
+    "has_sockets": true,
+    "can_take_calls": false,
+    "coffee_price": "£2.80",
+    "foto_local": "6448d419db8945deb1b7a993fedb0275.jpg",
+    "foto_erro": null
+  }
+}</code></pre>
+    </article>
+
+    <article class="card endpoint" id="all">
+      <h2><span class="method get">GET</span> <code>/all</code></h2>
+      <p>Devolve todos os cafés em ordem alfabética, dentro de <code>"cafes"</code>.</p>
+    </article>
+
+    <article class="card endpoint" id="search">
+      <h2><span class="method get">GET</span> <code>/search?loc=Peckham</code></h2>
+      <p>Devolve os cafés de um bairro. O nome do bairro não diferencia maiúsculas de minúsculas.</p>
+      <table class="params">
+        <thead><tr><th>Parâmetro</th><th>Obrigatório</th><th>Descrição</th></tr></thead>
+        <tbody><tr><td><code>loc</code></td><td>Sim</td><td>Bairro ou região, por exemplo <code>Shoreditch</code>.</td></tr></tbody>
+      </table>
+    </article>
+
+    <article class="card endpoint" id="add">
+      <h2><span class="method post">POST</span> <code>/add</code></h2>
+      <p>Adiciona um café. Envie os campos como <em>x-www-form-urlencoded</em> (ou JSON).
+        Para os itens sim/não use <code>1</code> (sim) ou <code>0</code> (não).</p>
+      <table class="params">
+        <thead><tr><th>Campo</th><th>Obrigatório</th><th>Descrição</th></tr></thead>
+        <tbody>
+          <tr><td><code>name</code></td><td>Sim</td><td>Nome único do café.</td></tr>
+          <tr><td><code>map_url</code></td><td>Sim</td><td>Link do mapa (http ou https).</td></tr>
+          <tr><td><code>img_url</code></td><td>Sim</td><td>Link de uma foto (http ou https).</td></tr>
+          <tr><td><code>loc</code></td><td>Sim</td><td>Bairro ou região.</td></tr>
+          <tr><td><code>seats</code></td><td>Sim</td><td>Faixa de lugares, por exemplo <code>20-30</code>.</td></tr>
+          <tr><td><code>coffee_price</code></td><td>Não</td><td>Preço de um café preto, por exemplo <code>£2.50</code>.</td></tr>
+          <tr><td><code>sockets</code>, <code>toilet</code>, <code>wifi</code>, <code>calls</code></td><td>Não</td><td>Tomadas, banheiro, Wi-Fi e ligações.</td></tr>
+        </tbody>
+      </table>
+      <pre><code>{"response": {"success": "Successfully added the new cafe."}}</code></pre>
+      <p>Se a foto não puder ser copiada, a resposta traz também o campo <code>warning</code> com o motivo. O café continua salvo: a lista mostra o desenho padrão até a foto ser trocada pelo botão <em>Trocar a foto</em> do cartão, ou pelo comando <code>trocar-foto</code>.</p>
+    </article>
+
+    <article class="card endpoint" id="update-price">
+      <h2><span class="method patch">PATCH</span> <code>/update-price/{id}?new_price=3.00</code></h2>
+      <p>Atualiza só o preço do café com esse <code>id</code>. O novo preço pode vir na URL
+        ou no corpo do pedido (campo <code>new_price</code>).</p>
+    </article>
+
+    <article class="card endpoint" id="report-closed">
+      <h2><span class="method delete">DELETE</span> <code>/report-closed/{id}?api-key=CHAVE</code></h2>
+      <p>Remove um café que fechou. Precisa da chave da API. O padrão deste projeto é
+        <code>TopSecretAPIKey</code> (pode ser trocada pela variável de ambiente
+        <code>CAFE_API_KEY</code>).</p>
+    </article>
+
+    <article class="card endpoint">
+      <h2>Códigos de resposta</h2>
+      <table class="params">
+        <thead><tr><th>Código</th><th>Quando acontece</th></tr></thead>
+        <tbody>
+          <tr><td>200</td><td>Deu certo.</td></tr>
+          <tr><td>400</td><td>Falta um campo obrigatório ou um valor é inválido.</td></tr>
+          <tr><td>403</td><td>A chave da API está errada ou não foi enviada.</td></tr>
+          <tr><td>404</td><td>O café ou o bairro não existe.</td></tr>
+          <tr><td>409</td><td>Já existe um café com esse nome.</td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <p class="back-link"><a href="{{ url_for('web.home') }}">Voltar para a lista de cafés</a></p>
+  </section>
+</main>
+{% endblock %}

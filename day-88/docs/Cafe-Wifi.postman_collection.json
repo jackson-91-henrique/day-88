@@ -1,0 +1,148 @@
+{
+  "info": {
+    "_postman_id": "cafe-wifi-dia-88",
+    "name": "Cafe & Wifi",
+    "description": "Coleção da API do Café & Wi-Fi, construída nas aulas 464 a 469 (dia 66). Importe no Postman com Import > File. Para publicar a documentação, use Publish docs (aula 469).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "TopSecretAPIKey",
+      "type": "string"
+    },
+    {
+      "key": "cafe_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "cafe_id_para_remover",
+      "value": "9999",
+      "type": "string",
+      "description": "9999 não existe, então o pedido responde 404. Troque pelo id de um café de teste para apagá-lo."
+    }
+  ],
+  "item": [
+    {
+      "name": "Café aleatório",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/random",
+        "description": "Devolve um café escolhido ao acaso (aula 461)."
+      },
+      "response": []
+    },
+    {
+      "name": "Todos os cafés",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/all",
+        "description": "Devolve todos os cafés em ordem alfabética (aula 462)."
+      },
+      "response": []
+    },
+    {
+      "name": "Cafés de um bairro",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/search?loc=Peckham",
+        "description": "Busca cafés pelo bairro, sem diferenciar maiúsculas (aula 463)."
+      },
+      "response": []
+    },
+    {
+      "name": "Adicionar um café",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "Café de Teste",
+              "type": "text"
+            },
+            {
+              "key": "map_url",
+              "value": "https://maps.example/teste",
+              "type": "text"
+            },
+            {
+              "key": "img_url",
+              "value": "https://img.example/teste.jpg",
+              "type": "text"
+            },
+            {
+              "key": "loc",
+              "value": "Hackney",
+              "type": "text"
+            },
+            {
+              "key": "seats",
+              "value": "10-20",
+              "type": "text"
+            },
+            {
+              "key": "coffee_price",
+              "value": "£2.50",
+              "type": "text"
+            },
+            {
+              "key": "sockets",
+              "value": "1",
+              "type": "text"
+            },
+            {
+              "key": "toilet",
+              "value": "0",
+              "type": "text"
+            },
+            {
+              "key": "wifi",
+              "value": "1",
+              "type": "text"
+            },
+            {
+              "key": "calls",
+              "value": "0",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{base_url}}/add",
+        "description": "Body > x-www-form-urlencoded. Para os itens sim/não use 1 (sim) ou 0 (não) (aula 465)."
+      },
+      "response": []
+    },
+    {
+      "name": "Atualizar preço do café",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{base_url}}/update-price/{{cafe_id}}?new_price=3.00",
+        "description": "Altera só o preço do café com o id da variável cafe_id (aulas 466 e 467)."
+      },
+      "response": []
+    },
+    {
+      "name": "Remover café fechado",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/report-closed/{{cafe_id_para_remover}}?api-key={{api_key}}",
+        "description": "Remove o café. Sem a chave certa, responde 403 (aula 468)."
+      },
+      "response": []
+    }
+  ]
+}

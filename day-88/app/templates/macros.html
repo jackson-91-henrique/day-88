@@ -1,0 +1,89 @@
+{# Componentes reutilizados nas páginas #}
+
+{% macro amenity(active, icon, on_label, off_label) -%}
+<span class="amenity {{ 'is-on' if active else 'is-off' }}">
+  <i class="fas {{ icon }}" aria-hidden="true"></i>
+  {{ on_label if active else off_label }}
+</span>
+{%- endmacro %}
+
+{% macro cafe_card(cafe) -%}
+{#- Só a cópia local aparece na lista. Sem cópia: desenho padrão e o motivo (nunca o link original). #}
+{% set tem_copia = cafe.foto_local %}
+{% set desenho_padrao = url_for('static', filename='img/cafe-placeholder.svg') %}
+<article class="card cafe-card">
+  <img
+    class="cafe-thumb{{ '' if tem_copia else ' is-placeholder' }}"
+    src="{{ url_for('static', filename='fotos/' ~ cafe.foto_local) if tem_copia else desenho_padrao }}"
+    alt="{{ 'Foto de ' ~ cafe.name if tem_copia else 'Foto indisponível de ' ~ cafe.name }}"
+    {% if not tem_copia and cafe.foto_erro %}title="{{ cafe.foto_erro }}"{% endif %}
+    width="200"
+    height="150"
+    loading="lazy"
+    decoding="async"
+    referrerpolicy="no-referrer"
+    data-fallback="{{ desenho_padrao }}"
+  />
+  <div class="cafe-body">
+    <div class="cafe-head">
+      <h2 class="title">{{ cafe.name }}</h2>
+      <span class="rating" title="Soma de Wi-Fi, tomadas e ligações">{{ cafe.remote_score }} de 3 para trabalhar</span>
+    </div>
+
+    <p class="cafe-meta">
+      <span><i class="fas fa-map-marker-alt" aria-hidden="true"></i>{{ cafe.location }}</span>
+      <span><i class="fas fa-chair" aria-hidden="true"></i>{{ cafe.seats }} lugares</span>
+      {% if cafe.coffee_price %}
+      <span><i class="fas fa-coffee" aria-hidden="true"></i>Café {{ cafe.coffee_price }}</span>
+      {% endif %}
+    </p>
+
+    {% if not tem_copia %}
+    <p class="foto-aviso">
+      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+      <span>{{ cafe.foto_erro or 'Foto ainda não copiada.' }} Use “Trocar a foto” abaixo.</span>
+    </p>
+    {% endif %}
+
+    <div class="amenities">
+      {{ amenity(cafe.has_wifi, 'fa-wifi', 'Wi-Fi', 'Sem Wi-Fi') }}
+      {{ amenity(cafe.has_sockets, 'fa-plug', 'Tomadas', 'Sem tomadas') }}
+      {{ amenity(cafe.can_take_calls, 'fa-phone', 'Ligações', 'Sem ligações') }}
+      {{ amenity(cafe.has_toilet, 'fa-restroom', 'Banheiro', 'Sem banheiro') }}
+    </div>
+
+    <div class="cafe-actions">
+      <a
+        class="button"
+        href="{{ cafe.map_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Ver {{ cafe.name }} no mapa (abre em nova aba)"
+      >
+        <i class="fas fa-map" aria-hidden="true"></i> Ver no mapa
+      </a>
+      <form
+        method="post"
+        action="{{ url_for('web.remove_cafe', cafe_id=cafe.id) }}"
+        data-confirm="Remover {{ cafe.name }} da lista? Essa ação não pode ser desfeita."
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button class="button delete-button" type="submit">
+          <i class="fas fa-trash-alt" aria-hidden="true"></i> Remover
+        </button>
+      </form>
+    </div>
+
+    <details class="trocar-foto">
+      <summary><i class="fas fa-camera" aria-hidden="true"></i> Trocar a foto</summary>
+      <form method="post" action="{{ url_for('web.trocar_foto', cafe_id=cafe.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <label for="foto-{{ cafe.id }}">Novo link da foto</label>
+        <input id="foto-{{ cafe.id }}" name="img_url" type="url" maxlength="500" placeholder="https://..." required />
+        <p class="hint">No Google Maps, clique com o botão direito na foto e escolha “Copiar endereço da imagem”.</p>
+        <button class="button" type="submit"><i class="fas fa-save" aria-hidden="true"></i> Salvar foto</button>
+      </form>
+    </details>
+  </div>
+</article>
+{%- endmacro %}

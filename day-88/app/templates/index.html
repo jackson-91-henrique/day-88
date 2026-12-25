@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import cafe_card %}
+
+{% block title %}Cafés com Wi-Fi em Londres{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1 class="heading">Cafés com Wi-Fi e tomadas em Londres</h1>
+    <p class="description">
+      Encontre um lugar para trabalhar hoje. Filtre por internet, tomadas e ligações,
+      compare os bairros e abra o endereço no mapa.
+    </p>
+    <ul class="stats" aria-label="Resumo da lista">
+      <li><strong>{{ stats.total }}</strong> cafés</li>
+      <li><strong>{{ stats.wifi }}</strong> com Wi-Fi</li>
+      <li><strong>{{ stats.sockets }}</strong> com tomadas</li>
+      <li><strong>{{ stats.calls }}</strong> aceitam ligações</li>
+    </ul>
+  </div>
+</section>
+
+<main class="container layout">
+  <aside class="card filters" aria-label="Filtros">
+    <form id="filter-form" method="get" action="{{ url_for('web.home') }}">
+      <div class="field">
+        <label for="q">Buscar por nome ou bairro</label>
+        <input id="q" name="q" type="search" value="{{ filters.q }}" placeholder="Ex.: Peckham" />
+      </div>
+
+      <div class="field">
+        <label for="loc">Bairro</label>
+        <select id="loc" name="loc">
+          <option value="">Todos os bairros</option>
+          {% for location in locations %}
+          <option value="{{ location }}" {% if location == filters.loc %}selected{% endif %}>{{ location }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="sort">Ordenar por</label>
+        <select id="sort" name="sort">
+          <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>Nome (A a Z)</option>
+          <option value="work" {% if filters.sort == 'work' %}selected{% endif %}>Mais adequados para trabalhar</option>
+        </select>
+      </div>
+
+      <fieldset>
+        <legend>Para trabalhar</legend>
+        <label class="check"><input type="checkbox" name="wifi" value="1" {% if filters.wifi %}checked{% endif %} /> Wi-Fi</label>
+        <label class="check"><input type="checkbox" name="sockets" value="1" {% if filters.sockets %}checked{% endif %} /> Tomadas</label>
+        <label class="check"><input type="checkbox" name="calls" value="1" {% if filters.calls %}checked{% endif %} /> Pode fazer ligações</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Espaço</legend>
+        <label class="check"><input type="checkbox" name="toilet" value="1" {% if filters.toilet %}checked{% endif %} /> Tem banheiro</label>
+      </fieldset>
+
+      <div class="filter-actions">
+        <button class="button" type="submit">Aplicar filtros</button>
+        <a class="link-reset" href="{{ url_for('web.home') }}">Limpar</a>
+      </div>
+    </form>
+  </aside>
+
+  <section class="results" aria-live="polite">
+    <div class="results-head">
+      <p>
+        <strong>{{ cafes|length }}</strong>
+        {{ 'café' if cafes|length == 1 else 'cafés' }}
+        {{ 'encontrado' if cafes|length == 1 else 'encontrados' }}
+      </p>
+      <a class="button" href="{{ url_for('web.add_cafe') }}">
+        <i class="fas fa-plus" aria-hidden="true"></i> Adicionar café
+      </a>
+    </div>
+
+    {% if cafes %}
+    <ul class="cafe-list">
+      {% for cafe in cafes %}
+      <li>{{ cafe_card(cafe) }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="card empty">
+      <h2>Nenhum café com esses filtros</h2>
+      <p>Tire algum filtro ou adicione um café que você conhece.</p>
+      <a class="button" href="{{ url_for('web.add_cafe') }}">
+        <i class="fas fa-plus" aria-hidden="true"></i> Adicionar café
+      </a>
+    </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
